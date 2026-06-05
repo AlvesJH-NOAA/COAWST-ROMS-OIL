@@ -79,7 +79,9 @@
 #  endif
 # endif
       USE strings_mod,     ONLY : FoundError
+! J.C 13/12 coupling
 # if defined OFFLINE
+      USE mod_coupling
       USE mod_stepping
       USE exchange_2d_mod
 #  ifdef SOLVE3D
@@ -2002,7 +2004,7 @@
 !-----------------------------------------------------------------------
 !  Set sea surface height climatology (m).
 !-----------------------------------------------------------------------
-!
+! J.C 13/12 
       IF (LsshCLM(ng)) THEN
 # ifdef ANA_SSH
         CALL ana_ssh (ng, tile, iNLM)
@@ -2015,30 +2017,10 @@
         IF (FoundError(exit_flag, NoError, __LINE__,                    &
      &                 __FILE__)) RETURN
 # endif
-
 # if defined OFFLINE
-
-! KMT added to save future zeta value so that mass fluxes are more accurately
-! calculated for offline tracer advection.
-! not set up to work with ANA_SSH currently
-
-      ! change time to force accessing the future zeta snapshot
-      time(ng)=time(ng)+dt(ng)
-      CALL set_2dfld_tile (ng, tile, iNLM, idSSHc,                    &
-     &                       LBi, UBi, LBj, UBj,                        &
-     &                       CLIMA(ng)%sshG,                            &
-     &                       sshtemp,                                   &
-     &                       update)
-        IF (FoundError(exit_flag, NoError, __LINE__,                    &
-     &                 __FILE__)) RETURN
-      ! undo change to time
-      time(ng)=time(ng)-dt(ng)
-!
         DO j=Jstr-1,Jend+1
           DO i=Istr-1,Iend+1
-            OCEAN(ng)%zeta(i,j,1) = CLIMA(ng)%ssh(i,j)
-            ! save subsequent values for zeta for access later in time loop
-            OCEAN(ng)%zeta(i,j,2) = sshtemp(i,j) ! CLIMA(ng)%ssh(i,j)
+            COUPLING(ng)%Zt_avg1(i,j) = CLIMA(ng)%ssh(i,j)
           END DO
         END DO
         IF (EWperiodic(ng).or.NSperiodic(ng)) THEN
@@ -2056,6 +2038,7 @@
 #  endif
 # endif
       END IF
+! J.C end
 !
 !-----------------------------------------------------------------------
 !  Set 2D momentum climatology (m/s).
@@ -2113,7 +2096,7 @@
 !-----------------------------------------------------------------------
 !  Set 3D momentum climatology (m/s).
 !-----------------------------------------------------------------------
-!
+! J.C 13/12
       IF (Lm3CLM(ng)) THEN
 #  ifdef ANA_M3CLIMA
         CALL ana_m3clima (ng, tile, iNLM)
@@ -2135,39 +2118,15 @@
      &                 __FILE__)) RETURN
 #  endif
 #  if defined OFFLINE
-
-      ! KMT added to access subsequent time step value
-      time(ng)=time(ng)+dt(ng)
-      CALL set_3dfld_tile (ng, tile, iNLM, idUclm,                    &
-     &                       LBi, UBi, LBj, UBj, 1, N(ng),              &
-     &                       CLIMA(ng)%uclmG,                           &
-     &                       utemp,                                     &
-     &                       update)
-      IF (FoundError(exit_flag, NoError, __LINE__,                    &
-     &                 __FILE__)) RETURN
-
-      CALL set_3dfld_tile (ng, tile, iNLM, idVclm,                    &
-     &                       LBi, UBi, LBj, UBj, 1, N(ng),              &
-     &                       CLIMA(ng)%vclmG,                           &
-     &                       vtemp,                                     &
-     &                       update)
-      IF (FoundError(exit_flag, NoError, __LINE__,                    &
-     &                 __FILE__)) RETURN
-      ! KMT undo time shift
-      time(ng)=time(ng)-dt(ng)
-
-
         DO k=1,N(ng)
           DO j=Jstr-1,Jend+1
             DO i=Istr-1,Iend+1
-              ! KMT this fixes time stepping to match online
-              OCEAN(ng)%u(i,j,k,nrhs(ng)) = CLIMA(ng)%uclm(i,j,k)
-              OCEAN(ng)%u(i,j,k,nnew(ng)) = utemp(i,j,k)
-              OCEAN(ng)%v(i,j,k,nrhs(ng)) = CLIMA(ng)%vclm(i,j,k)
-              OCEAN(ng)%v(i,j,k,nnew(ng)) = vtemp(i,j,k)
+              OCEAN(ng)%u(i,j,k,nnew(ng)) = CLIMA(ng)%uclm(i,j,k)
+              OCEAN(ng)%v(i,j,k,nnew(ng)) = CLIMA(ng)%vclm(i,j,k)
             END DO
           END DO
         END DO
+
         IF (EWperiodic(ng).or.NSperiodic(ng)) THEN
           DO i=1,2
             CALL exchange_u3d_tile (ng, tile,                           &
@@ -2181,18 +2140,21 @@
 #   ifdef DISTRIBUTE
         DO i=1,2
           CALL mp_exchange3d (ng, tile, iNLM, 2,                        &
-     &                        LBi, UBi, LBj, UBj, 0, N(ng),             &
+     &                        LBi, UBi, LBj, UBj, 1, N(ng),             &
      &                        NghostPoints,                             &
      &                        EWperiodic(ng), NSperiodic(ng),           &
      &                        OCEAN(ng)%u(:,:,:,i),OCEAN(ng)%v(:,:,:,i))
       END DO
 #   endif
+
 #  endif
       END IF
 !
+! J.C 13/12 end
 !-----------------------------------------------------------------------
 !  Set tracers climatology.
-!  KMT don't need temp/salt for offline case
+!  KMT dont need temp/salt for offline case 
+!  J.C
 !-----------------------------------------------------------------------
 !
 #  ifdef ANA_TCLIMA
@@ -2659,3 +2621,4 @@
       RETURN
       END SUBROUTINE set_data
 #endif
+

@@ -122,7 +122,7 @@ export   ROMS_APPLICATION=${COAWST_APPLICATION}
 
 # Set a local environmental variable to define the path to the directories
 # where all this project's files are kept.
-export   MY_ROOT_DIR=/cygdrive/e/data/models/COAWST
+export   MY_ROOT_DIR=/work2/noaa/aoml-oap-oa2o/alvesjh/offline-fennel/COAWST-ROMS-OIL
 export   MY_PROJECT_DIR=${MY_ROOT_DIR}
 
 # The path to the user's local current ROMS source code.
@@ -137,7 +137,8 @@ export   MY_ROMS_SRC=${MY_ROOT_DIR}/
 
 ############################################################################
 # WRF : Needs to have the env variable NETCDF set.
-#export  NETCDF=${NETCDF_INCDIR}/../
+export NETCDF_INCDIR=$(nf-config --prefix)/include
+export  NETCDF=${NETCDF_INCDIR}/../
 #
 ############################################################################
 # Wave Watch 3: Here we provide 5 environment variables for WW3.
@@ -154,7 +155,7 @@ export   WWATCH_ENV=${COAWST_WW3_DIR}/wwatch.env
 # 4) NETCDF_CONFIG is needed by WW3. You need to set this:
 #export   NETCDF_CONFIG=${NETCDF_LIBDIR}/../bin/nc-config
 #    This may require nf-config, depending on your system.
-export   NETCDF_CONFIG=/share/apps/netcdf-4.1.3_intel-2011.4.191/bin/nc-config
+export   NETCDF_CONFIG=`which nf-config`
 #
 # 5) WW3_SWITCH_FILE is like cpp options for WW3. You need to create it and
 #    list the name here.  You need to have COAWST listed in the switch file.
@@ -218,7 +219,7 @@ export   NETCDF_CONFIG=/share/apps/netcdf-4.1.3_intel-2011.4.191/bin/nc-config
 # has the following definition for FC (Fortran Compiler) in the USE_MPI
 # section:
 #
-#              FC := mpif90
+              FC := ifort 
 #
 # that is, "mpif90" defined without any path. Notice that the path
 # where the MPI library is installed is computer dependent. Recall

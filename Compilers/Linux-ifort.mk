@@ -50,15 +50,18 @@
 #
 # Library locations, can be overridden by environment variables.
 #
- 
+
+JPEG_DIR := /apps/spack-managed/gcc-11.3.1/libjpeg-turbo-2.1.3-lndm5wfb3lves7ux2buwioidwa7n7x6u/lib64
+
 ifdef USE_NETCDF4
         NF_CONFIG ?= nf-config
+        NC_CONFIG ?= nc-config
     NETCDF_INCDIR ?= $(shell $(NF_CONFIG) --prefix)/include
-             LIBS := $(shell $(NF_CONFIG) --flibs) -lnetcdf
+             LIBS := $(shell $(NF_CONFIG) --flibs) $(shell $(NC_CONFIG) --libs) -L/apps/spack-managed/gcc-11.3.1/libjpeg-9e-zwukncawcjsgffdlstdtorcj3vz6xlui/lib -Wl,-rpath,/apps/spack-managed/gcc-11.3.1/libjpeg-9e-zwukncawcjsgffdlstdtorcj3vz6xlui/lib -ljpeg
 else
     NETCDF_INCDIR ?= /usr/local/include
     NETCDF_LIBDIR ?= /usr/local/lib
-             LIBS := -L$(NETCDF_LIBDIR) -lnetcdf -lnetcdff
+             LIBS := -L$(NETCDF_LIBDIR) -lnetcdf -lnetcdff 
 endif
 
 ifdef USE_ARPACK

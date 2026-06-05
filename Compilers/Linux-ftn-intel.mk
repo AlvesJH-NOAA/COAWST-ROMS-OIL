@@ -54,8 +54,9 @@
 
 ifdef USE_NETCDF4
         NF_CONFIG ?= nf-config
-    NETCDF_INCDIR ?= $(shell $(NF_CONFIG) --includedir)
-             LIBS := $(shell $(NF_CONFIG) --flibs)
+        NC_CONFIG ?= nc-config
+    NETCDF_INCDIR ?= $(shell $(NC_CONFIG) $(NF_CONFIG) --includedir)
+             LIBS := $(shell $(NC_CONFIG) $(NF_CONFIG) --flibs)
 else
     NETCDF_INCDIR ?= /usr/local/include
     NETCDF_LIBDIR ?= /usr/local/lib
